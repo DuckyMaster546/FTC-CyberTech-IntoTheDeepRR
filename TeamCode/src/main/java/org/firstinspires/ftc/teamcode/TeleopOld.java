@@ -196,7 +196,7 @@ public class TeleopOld extends LinearOpMode {
             if (gamepad1.right_bumper) { // specimen/score get macro
                 smallArmRotation.setPosition(0); // score/specimen position final //------------------------------------------------------------------------------------------------------
                 bigArmRotationLeft.setPosition(0.15);
-            }
+            };
 
             if (gamepad1.left_trigger > 0) {
                 motorLeftLinear.setPower(gamepad1.left_trigger);
@@ -208,7 +208,7 @@ public class TeleopOld extends LinearOpMode {
                 motorRightLinear.setPower(0);
                 curRightPos = motorRightLinear.getCurrentPosition();
                 curLeftPos = motorLeftLinear.getCurrentPosition();
-            }
+            };
 
             if (gamepad1.right_trigger > 0) {
                 motorLeftLinear.setPower(-gamepad1.right_trigger);

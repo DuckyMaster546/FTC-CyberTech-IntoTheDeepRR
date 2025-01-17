@@ -6,6 +6,8 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
 
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
+
 @TeleOp(name = "TeleOp")
 public class Teleop extends LinearOpMode {
 
@@ -56,6 +58,9 @@ public class Teleop extends LinearOpMode {
         scissorLeftServo.setDirection(Servo.Direction.REVERSE);
 
         double speedAdjust = 1;
+
+        telemetry.addData("Status", "Initialized");
+        telemetry.update();
 
         int initialRightPos = motorRightLinear.getCurrentPosition();
         int initialLeftPos = motorLeftLinear.getCurrentPosition();
@@ -132,6 +137,12 @@ public class Teleop extends LinearOpMode {
             motorBackRight.setPower(backRightPower * speedAdjust); // 1.3
             motorFrontLeft.setPower(frontLeftPower * speedAdjust);
             motorFrontRight.setPower(frontRightPower * speedAdjust);
+
+            telemetry.addData("right linear power", motorRightLinear.getPower());
+            telemetry.addData("left linear power", motorLeftLinear.getPower());
+            telemetry.addData("right linear current amps", motorRightLinear.getCurrent(CurrentUnit.AMPS));
+            telemetry.addData("left linear current amps", motorLeftLinear.getCurrent(CurrentUnit.AMPS));
+            telemetry.update();
 
             if (gamepad1.left_trigger > 0) { // Go Down
                 motorLeftLinear.setPower(gamepad1.left_trigger);
@@ -257,7 +268,7 @@ public class Teleop extends LinearOpMode {
                 sequenceActiveTS = true;
                 actionStartTimeTS = System.currentTimeMillis();
                 stepTS = 0;  // Start from step 0
-            }
+            };
 
             if (sequenceActiveTS) {
                 switch (stepTS) {
@@ -266,10 +277,10 @@ public class Teleop extends LinearOpMode {
                         scissorRightServo.setPosition(0);
                         scissorLeftServo.setPosition(0);
 
-                        intakeRotationLeft.setPosition(0.2);
-                        intakeRotationRight.setPosition(0.2);
-                        intakeWrist.setPosition(0.16);
-                        if (System.currentTimeMillis() - actionStartTimeTS >= 600) {
+//                        intakeRotationLeft.setPosition(0.2);
+//                        intakeRotationRight.setPosition(0.2);
+//                        intakeWrist.setPosition(0.16);
+                        if (System.currentTimeMillis() - actionStartTimeTS >= 0) {
                             actionStartTimeTS = System.currentTimeMillis();
                             stepTS++;  // Move to next step
                         }

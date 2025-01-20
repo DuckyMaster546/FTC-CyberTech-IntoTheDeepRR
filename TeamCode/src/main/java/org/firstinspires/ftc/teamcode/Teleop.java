@@ -70,8 +70,8 @@ public class Teleop extends LinearOpMode {
         // Left
         // Control Hub
         // - Port 0: LBMotor // Left Odom
-        // - Port 1: LFMotor
-        // - Port 2: LLinear // Encoder Port As Well
+        // - Port 1: LFMotor // center odom
+        // - Port 3: LLinear // right odom
         // - Port 0: LIRotation -> Left Intake Rotation
         // - Port 1: IWrist -> Intake Wrist
         // - Port 2: SLeft -> Scissor Left
@@ -81,11 +81,11 @@ public class Teleop extends LinearOpMode {
 
         // Right
         // Expansion Hub
-        // - Port 0: RBMotor // Right Odom
+        // - Port 0: RBMotor
         // - Port 1: RFMotor
-        // - Port 2: RLinear // Center Odom
+        // - Port 3: RLinear // slides encoder
         // - Port 0: IClaw -> Intake Claw
-        // - Port 1: RIRotation -> Right Intake Rotation FUCKED
+        // - Port 1: RIRotation -> Right Intake Rotation
         // - Port 2: SRight -> Scissor Right
         // - Port 3: RBARotation -> Right Big Arm Rotation
 
@@ -105,8 +105,8 @@ public class Teleop extends LinearOpMode {
         int counter1 = 0;
 
         // init big arm
-        bigArmRotationLeft.setPosition(0.34);
-        bigArmRotationRight.setPosition(0.34);
+        bigArmRotationLeft.setPosition(0.75);
+        bigArmRotationRight.setPosition(0.75);
         smallArmRotation.setPosition(0.56);
         outakeClaw.setPosition(0);
 
@@ -122,6 +122,8 @@ public class Teleop extends LinearOpMode {
 
         waitForStart();
         while (opModeIsActive()) {
+            // GamePad1 = Amogh's Controller
+            // GamePad2 = Yash's'Controller
             double y = -gamepad2.left_stick_y;  // Forward/backward movement
             double x = gamepad2.left_stick_x;  // Left/right strafing
             double rx = gamepad2.right_stick_x;  // Rotation
@@ -172,6 +174,8 @@ public class Teleop extends LinearOpMode {
             if (gamepad2.b) {
                 scissorLeftServo.setPosition(0);
                 scissorRightServo.setPosition(0);
+                bigArmRotationLeft.setPosition(0);
+                bigArmRotationRight.setPosition(0);
             };
 
             if (gamepad1.x && !sequenceActiveClawtoInit) {
@@ -193,8 +197,8 @@ public class Teleop extends LinearOpMode {
                         break;
                     case 1:
                         // Init Position
-                        bigArmRotationLeft.setPosition(0.34);
-                        bigArmRotationRight.setPosition(0.34);
+                        bigArmRotationLeft.setPosition(0.75);
+                        bigArmRotationRight.setPosition(0.75);
                         smallArmRotation.setPosition(0.56);
                         outakeClaw.setPosition(0);
                         if (System.currentTimeMillis() - actionStartTimeClawtoInit >= 100) {
@@ -296,8 +300,8 @@ public class Teleop extends LinearOpMode {
                         break;
                     case 2:
                         // Close Outtake Claw
-                        bigArmRotationLeft.setPosition(0.37);
-                        bigArmRotationRight.setPosition(0.37);
+                        bigArmRotationLeft.setPosition(0.78);
+                        bigArmRotationRight.setPosition(0.78);
                         smallArmRotation.setPosition(0.56);
                         outakeClaw.setPosition(0.33);
                         if (System.currentTimeMillis() - actionStartTimeTS >= 200) {
@@ -318,8 +322,8 @@ public class Teleop extends LinearOpMode {
                         break;
                     case 4:
                         // Score
-                        bigArmRotationLeft.setPosition(0.06);
-                        bigArmRotationRight.setPosition(0.06);
+                        bigArmRotationLeft.setPosition(0.45);
+                        bigArmRotationRight.setPosition(0.45);
                         smallArmRotation.setPosition(0);
                         if (System.currentTimeMillis() - actionStartTimeTS >= 100) {
                             sequenceActiveTS = false;  // End the sequence

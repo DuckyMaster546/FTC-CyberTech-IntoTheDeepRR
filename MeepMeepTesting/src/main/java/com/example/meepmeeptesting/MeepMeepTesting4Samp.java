@@ -16,38 +16,37 @@ public class MeepMeepTesting4Samp {
                 .setDimensions(12.6, 15.75)
                 .build();
 
-        Pose2d startPose = new Pose2d(9,-63,Math.toRadians(270));
+        Pose2d startPose = new Pose2d(-38,-64,Math.toRadians(0));
         double speciY = -33;
 
         myBot.runAction(myBot.getDrive().actionBuilder(startPose)
-                // 4 SPECIMEN AUTON
-                // Preload + 2 Push
-                .strafeToLinearHeading(new Vector2d(9, speciY), Math.toRadians(270))
-                .waitSeconds(1)
-                .splineToLinearHeading(new Pose2d(36, -33, Math.toRadians(90)), Math.toRadians(90))
-                .strafeToLinearHeading(new Vector2d(36, -24), Math.toRadians(90))
-                .splineToLinearHeading(new Pose2d(46, -13, Math.toRadians(90)), Math.toRadians(270))
-                .splineToLinearHeading(new Pose2d(46, -50, Math.toRadians(90)), Math.toRadians(270))
-                .splineToLinearHeading(new Pose2d(48, -13, Math.toRadians(90)), Math.toRadians(270))
-                .splineToLinearHeading(new Pose2d(57, -13, Math.toRadians(90)), Math.toRadians(270))
-                .splineToLinearHeading(new Pose2d(57, -50, Math.toRadians(90)), Math.toRadians(270))
+                // 4 Sample AUTON
 
-                // 3 Score
-                .splineToLinearHeading(new Pose2d(35, -57, Math.toRadians(315)), Math.toRadians(0))
+                // Preload
+                .strafeToLinearHeading(new Vector2d(-55, -55), Math.toRadians(45))
+                .waitSeconds(2)
+
+                // 2 Score
+                .strafeToLinearHeading(new Vector2d(-48, -40), Math.toRadians(90))
+                .strafeToLinearHeading(new Vector2d(-48, -34), Math.toRadians(90))
                 .waitSeconds(1)
-                .strafeToLinearHeading(new Vector2d(2, speciY), Math.toRadians(270))
-                .waitSeconds(1.25)
-                .strafeToLinearHeading(new Vector2d(35, -57), Math.toRadians(315))
+                .strafeToLinearHeading(new Vector2d(-55, -55), Math.toRadians(45))
+                .waitSeconds(2)
+
+                .strafeToLinearHeading(new Vector2d(-58.3, -40), Math.toRadians(90))
+                .strafeToLinearHeading(new Vector2d(-58.3, -34), Math.toRadians(90))
                 .waitSeconds(1)
-                .strafeToLinearHeading(new Vector2d(4, speciY), Math.toRadians(270))
-                .waitSeconds(1.25)
-                .strafeToLinearHeading(new Vector2d(35, -57), Math.toRadians(315))
-                .waitSeconds(1)
-                .strafeToLinearHeading(new Vector2d(6, speciY), Math.toRadians(270))
-                .waitSeconds(1.25)
+                .strafeToLinearHeading(new Vector2d(-55, -55), Math.toRadians(45))
+                .waitSeconds(2)
+
+                // 1 Score
+                .strafeToLinearHeading(new Vector2d(-48, -48), Math.toRadians(135))
+                .waitSeconds(2.5)
+                .strafeToLinearHeading(new Vector2d(-55, -55), Math.toRadians(45))
+                .waitSeconds(2)
 
                 // park
-                .strafeToLinearHeading(new Vector2d(48, -60), Math.toRadians(270))
+                .strafeToLinearHeading(new Vector2d(43, -59), Math.toRadians(90))
 
                 .build());
 

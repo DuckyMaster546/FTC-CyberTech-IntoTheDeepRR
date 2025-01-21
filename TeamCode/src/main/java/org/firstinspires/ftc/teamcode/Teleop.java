@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -8,7 +9,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 
-@TeleOp(name = "TeleOp")
+@TeleOp(name="TeleOp", group="2ndComp")
 public class Teleop extends LinearOpMode {
 
     @Override
@@ -59,8 +60,6 @@ public class Teleop extends LinearOpMode {
 
         double speedAdjust = 1;
 
-        telemetry.addData("Status", "Initialized");
-        telemetry.update();
 
         int initialRightPos = motorRightLinear.getCurrentPosition();
         int initialLeftPos = motorLeftLinear.getCurrentPosition();
@@ -120,10 +119,13 @@ public class Teleop extends LinearOpMode {
         intakeRotationRight.setPosition(0.2);
         intakeWrist.setPosition(0);
 
+        telemetry.addData("Status", "Initialized");
+        telemetry.update();
+
         waitForStart();
         while (opModeIsActive()) {
             // GamePad1 = Amogh's Controller
-            // GamePad2 = Yash's'Controller
+            // GamePad2 = Yash's' Controller
             double y = -gamepad2.left_stick_y;  // Forward/backward movement
             double x = gamepad2.left_stick_x;  // Left/right strafing
             double rx = gamepad2.right_stick_x;  // Rotation

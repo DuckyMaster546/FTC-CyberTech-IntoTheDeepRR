@@ -53,21 +53,20 @@ import java.util.List;
 @Config
 public final class MecanumDrive {
     public static class Params {
-        // IMU orientation
         public RevHubOrientationOnRobot.LogoFacingDirection logoFacingDirection =
                 RevHubOrientationOnRobot.LogoFacingDirection.RIGHT;
         public RevHubOrientationOnRobot.UsbFacingDirection usbFacingDirection =
                 RevHubOrientationOnRobot.UsbFacingDirection.FORWARD;
 
         // drive model parameters
-        public double inPerTick = 0.0005307123221; // 100/188426
-        public double lateralInPerTick = 0.0004215681162215046;
-        public double trackWidthTicks = 19425.33904820953;
+        public double inPerTick = 0.00053192904;
+        public double lateralInPerTick = 0.00045789190314005437;
+        public double trackWidthTicks = 19265.913580299635;
 
         // feedforward parameters (in tick units)
-        public double kS = 1.9155024368383615;
-        public double kV = 0.00011094363535690455;
-        public double kA = 0.00001;
+        public double kS = 2.259032747529713;
+        public double kV = 0.00010420371514139352;
+        public double kA = 0.00003;
 
         // path profile parameters (in inches)
         public double maxWheelVel = 50;
@@ -79,13 +78,13 @@ public final class MecanumDrive {
         public double maxAngAccel = Math.PI;
 
         // path controller gains
-        public double axialGain = 0.0;
-        public double lateralGain = 0.0;
-        public double headingGain = 0.0; // shared with turn
+        public double axialGain = 1.9;
+        public double lateralGain = 2.1;
+        public double headingGain = 1.7; // shared with turn
 
         public double axialVelGain = 0.0;
         public double lateralVelGain = 0.0;
-        public double headingVelGain = 0.0; // shared with turn
+        public double headingVelGain = 0.74; // shared with turn
     }
 
     public static Params PARAMS = new Params();
@@ -133,6 +132,7 @@ public final class MecanumDrive {
             rightFront = new OverflowEncoder(new RawEncoder(MecanumDrive.this.rightFront));
 
             imu = lazyImu.get();
+
             leftFront.setDirection(DcMotorSimple.Direction.REVERSE);
 
             this.pose = pose;
@@ -218,6 +218,7 @@ public final class MecanumDrive {
             module.setBulkCachingMode(LynxModule.BulkCachingMode.AUTO);
         }
 
+
         leftFront = hardwareMap.get(DcMotorEx.class, "LFMotor");
         leftBack = hardwareMap.get(DcMotorEx.class, "LBMotor");
         rightBack = hardwareMap.get(DcMotorEx.class, "RBMotor");
@@ -228,7 +229,7 @@ public final class MecanumDrive {
         rightBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         rightFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
-           leftFront.setDirection(DcMotorSimple.Direction.REVERSE);
+        leftFront.setDirection(DcMotorSimple.Direction.REVERSE);
 
         lazyImu = new LazyImu(hardwareMap, "imu", new RevHubOrientationOnRobot(
                 PARAMS.logoFacingDirection, PARAMS.usbFacingDirection));

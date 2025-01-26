@@ -4,6 +4,7 @@ import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.TranslationalVelConstraint;
 import com.acmerobotics.roadrunner.ftc.Actions;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.MecanumDrive;
 import org.firstinspires.ftc.teamcode.TankDrive;
@@ -27,6 +28,13 @@ public final class ManualFeedbackTuner extends LinearOpMode {
                     throw new RuntimeException("Odometry wheel locations not set! Run AngularRampLogger to tune them.");
                 }
             }
+
+            Servo scissorLeftServo = hardwareMap.get(Servo.class, "SLeft");
+            Servo scissorRightServo = hardwareMap.get(Servo.class, "SRight");
+            scissorLeftServo.setDirection(Servo.Direction.REVERSE);
+            scissorLeftServo.setPosition(0);
+            scissorRightServo.setPosition(0.05);
+
             waitForStart();
 
             while (opModeIsActive()) {

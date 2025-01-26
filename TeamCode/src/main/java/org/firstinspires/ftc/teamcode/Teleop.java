@@ -1,18 +1,27 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.acmerobotics.roadrunner.Pose2d;
+import com.acmerobotics.roadrunner.PoseVelocity2d;
+import com.acmerobotics.roadrunner.Vector2d;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
+import org.firstinspires.ftc.teamcode.messages.MecanumCommandMessage;
 
 @TeleOp(name = "TeleOp")
 public class Teleop extends LinearOpMode {
 
+    private MecanumDrive mecanumDrive;
+
     @Override
     public void runOpMode() throws InterruptedException {
+        mecanumDrive = new MecanumDrive(hardwareMap, new Pose2d(0, 0, 0));
+
         DcMotorEx motorFrontLeft = hardwareMap.get(DcMotorEx.class, "LFMotor");
         DcMotorEx motorBackLeft = hardwareMap.get(DcMotorEx.class, "LBMotor");
         DcMotorEx motorFrontRight = hardwareMap.get(DcMotorEx.class, "RFMotor");
@@ -101,13 +110,23 @@ public class Teleop extends LinearOpMode {
         long actionStartTimeClawtoInit = 0;
         int stepClawtoInit = 0;
 
+        boolean sequenceActivePlaceSpeci = false;  // To track if the sequence is running
+        long actionStartTimePlaceSpeci = 0;
+        int stepPlaceSpeci = 0;
+
         boolean previousButtonStateOutakeClaw = false;
-        int counter1 = 0;
+        int counter1 = 1;
+
+        boolean previousButtonStateSpeci = false;
+        int counter2 = 0;
 
         // init big arm
+        scissorLeftServo.setPosition(0);
+        scissorRightServo.setPosition(0.05);
+
         bigArmRotationLeft.setPosition(0.75);
         bigArmRotationRight.setPosition(0.75);
-        smallArmRotation.setPosition(0.56);
+        smallArmRotation.setPosition(0.59); //56
         outakeClaw.setPosition(0);
 
         // init intake
@@ -116,7 +135,8 @@ public class Teleop extends LinearOpMode {
 //        intakeRotationRight.setPosition(0);
 //        intakeRotationLeft.setPosition(0);
 
-        intakeRotationLeft.setPosition(0.2);
+        intakeRotationLeft.setPosition(0.39); //0.2
+        // intake rotation is increased by 0.19
         intakeRotationRight.setPosition(0.2);
         intakeWrist.setPosition(0);
 
@@ -125,8 +145,8 @@ public class Teleop extends LinearOpMode {
             // GamePad1 = Amogh's Controller
             // GamePad2 = Yash's'Controller
             double y = -gamepad2.left_stick_y;  // Forward/backward movement
-            double x = gamepad2.left_stick_x;  // Left/right strafing
-            double rx = gamepad2.right_stick_x;  // Rotation
+            double x = gamepad2.left_stick_x * -1;  // Left/right strafing
+            double rx = gamepad2.right_stick_x * -1;  // Rotation
 
             // Calculate motor powers with all movements combined
             double frontRightPower = y - x - rx;
@@ -134,16 +154,19 @@ public class Teleop extends LinearOpMode {
             double backLeftPower = y - x + rx;
             double backRightPower = y + x - rx;
 
-            // Set motor power with corrected values for strafing direction
-            motorBackLeft.setPower(backLeftPower * speedAdjust); // 1.7
-            motorBackRight.setPower(backRightPower * speedAdjust); // 1.3
-            motorFrontLeft.setPower(frontLeftPower * speedAdjust);
-            motorFrontRight.setPower(frontRightPower * speedAdjust);
+            mecanumDrive.setDrivePowers(new PoseVelocity2d(new Vector2d(y, x), rx));
+
+//            // Set motor power with corrected values for strafing direction
+//            motorBackLeft.setPower(backLeftPower * speedAdjust); // 1.7
+//            motorBackRight.setPower(backRightPower * speedAdjust); // 1.3
+//            motorFrontLeft.setPower(frontLeftPower * speedAdjust);
+//            motorFrontRight.setPower(frontRightPower * speedAdjust);
 
             telemetry.addData("right linear power", motorRightLinear.getPower());
             telemetry.addData("left linear power", motorLeftLinear.getPower());
             telemetry.addData("right linear current amps", motorRightLinear.getCurrent(CurrentUnit.AMPS));
             telemetry.addData("left linear current amps", motorLeftLinear.getCurrent(CurrentUnit.AMPS));
+            telemetry.addData("Encoder Position", motorLeftLinear.getCurrentPosition());
             telemetry.update();
 
             if (gamepad1.left_trigger > 0) { // Go Down
@@ -170,13 +193,84 @@ public class Teleop extends LinearOpMode {
                 curLeftPos = motorLeftLinear.getCurrentPosition();
             };
 
-            // zero everything
+//            // zero everything
             if (gamepad2.b) {
-                scissorLeftServo.setPosition(0);
-                scissorRightServo.setPosition(0);
-                bigArmRotationLeft.setPosition(0);
-                bigArmRotationRight.setPosition(0);
+//                scissorLeftServo.setPosition(0);
+//                scissorRightServo.setPosition(0);
+//                bigArmRotationLeft.setPosition(0);
+//                bigArmRotationRight.setPosition(0);
+//                intakeRotationLeft.setPosition(1);
             };
+
+            boolean buttonPressedClaw = gamepad1.b; // Example button
+            if (buttonPressedClaw && !previousButtonStateOutakeClaw) {
+                counter1 = (counter1 + 1) % 2;
+                outakeClaw.setPosition(counter1 == 0 ? 0.33 : 0);
+            };
+            previousButtonStateOutakeClaw = buttonPressedClaw;
+
+//            boolean buttonPressedSpeci = gamepad1.dpad_left; // Example button
+//            if (buttonPressedSpeci && !previousButtonStateSpeci) {
+//                counter2 = (counter2 + 1) % 2;
+//                if (counter2 == 0) {
+//                    bigArmRotationLeft.setPosition(0.25);
+//                    bigArmRotationRight.setPosition(0.25);
+//                    outakeClaw.setPosition(0);
+//                } else {
+//                    bigArmRotationLeft.setPosition(0.39);
+//                    bigArmRotationRight.setPosition(0.39);
+//                    smallArmRotation.setPosition(0.3); //56
+//                }
+//            };
+//            previousButtonStateSpeci = buttonPressedClaw;
+
+            if (gamepad1.dpad_up) {
+                bigArmRotationLeft.setPosition(0.39);
+                bigArmRotationRight.setPosition(0.39);
+                smallArmRotation.setPosition(0.08); //56
+                outakeClaw.setPosition(0.33);
+            };
+
+            if (gamepad1.dpad_down) {
+                bigArmRotationLeft.setPosition(0.11);
+                bigArmRotationRight.setPosition(0.11);
+                smallArmRotation.setPosition(0.33);
+                outakeClaw.setPosition(0);
+            }
+
+            if (gamepad1.dpad_left && !sequenceActivePlaceSpeci) {
+                sequenceActivePlaceSpeci = true;
+                actionStartTimePlaceSpeci = System.currentTimeMillis();
+                stepPlaceSpeci = 0;  // Start from step 0
+            }
+
+            if (sequenceActivePlaceSpeci) {
+                switch (stepPlaceSpeci) {
+                    case 0:
+                        smallArmRotation.setPosition(0.24);
+                        if (System.currentTimeMillis() - actionStartTimePlaceSpeci >= 400) {
+                            actionStartTimePlaceSpeci = System.currentTimeMillis();
+                            stepPlaceSpeci++;  // Move to next step
+                        };
+                    case 2:
+                        bigArmRotationLeft.setPosition(0.25);
+                        bigArmRotationRight.setPosition(0.25);
+                        if (System.currentTimeMillis() - actionStartTimePlaceSpeci >= 500) {
+                            actionStartTimePlaceSpeci = System.currentTimeMillis();
+                            stepPlaceSpeci++;  // Move to next step
+                        };
+                    case 3:
+//                        bigArmRotationLeft.setPosition(0.25);
+//                        bigArmRotationRight.setPosition(0.25);
+//                        smallArmRotation.setPosition(0.3);
+                        outakeClaw.setPosition(0);
+                        if (System.currentTimeMillis() - actionStartTimePlaceSpeci >= 100) {
+                            sequenceActivePlaceSpeci = false;  // End the sequence
+                        };
+                        break;
+                }
+
+            }
 
             if (gamepad1.x && !sequenceActiveClawtoInit) {
                 // Start the sequence
@@ -199,7 +293,7 @@ public class Teleop extends LinearOpMode {
                         // Init Position
                         bigArmRotationLeft.setPosition(0.75);
                         bigArmRotationRight.setPosition(0.75);
-                        smallArmRotation.setPosition(0.56);
+                        smallArmRotation.setPosition(0.59); //56
                         outakeClaw.setPosition(0);
                         if (System.currentTimeMillis() - actionStartTimeClawtoInit >= 100) {
                             sequenceActiveClawtoInit = false;  // End the sequence
@@ -227,42 +321,42 @@ public class Teleop extends LinearOpMode {
                         }
                         break;
                     case 1:
-                        // Reset positions
+                        // Reset Positions
                         intakeClaw.setPosition(0);
                         intakeWrist.setPosition(0.07);
+                        intakeRotationLeft.setPosition(0.19);
                         intakeRotationRight.setPosition(0);
-                        intakeRotationLeft.setPosition(0);
                         if (System.currentTimeMillis() - actionStartTimeGP >= 300) {
                             actionStartTimeGP = System.currentTimeMillis();
                             stepGP++;  // Move to next step
-                        }
+                        };
                         break;
                     case 2:
-                        // Close claw
+                        // Close Claw
                         intakeClaw.setPosition(0.33);
                         if (System.currentTimeMillis() - actionStartTimeGP >= 300) {
                             actionStartTimeGP = System.currentTimeMillis();
                             stepGP++;
-                        }
+                        };
                         break;
                     case 3:
-                        // Prescore position
-                        intakeRotationLeft.setPosition(0.2);
+                        // Prescore Position
+                        intakeRotationLeft.setPosition(0.39);
                         intakeRotationRight.setPosition(0.2);
                         intakeWrist.setPosition(0);
                         if (System.currentTimeMillis() - actionStartTimeGP >= 100) {
                             sequenceActiveGP = false;  // End the sequence
-                        }
+                        };
                         break;
-                }
-            }
+                };
+            };
 
             // B Button Macro -> PreScore // RIGHT TRIGGER
             if (gamepad2.right_bumper) {
-                scissorLeftServo.setPosition(0.28);
-                scissorRightServo.setPosition(0.28);
+                scissorLeftServo.setPosition(0.3); // 0.28
+                scissorRightServo.setPosition(0.35); // 0.28
                 intakeWrist.setPosition(0);
-                intakeRotationLeft.setPosition(0.2);
+                intakeRotationLeft.setPosition(0.39);
                 intakeRotationRight.setPosition(0.2);
             };
 
@@ -278,7 +372,7 @@ public class Teleop extends LinearOpMode {
                 switch (stepTS) {
                     case 0:
                         // Intake Transfer Position + Slides In
-                        scissorRightServo.setPosition(0);
+                        scissorRightServo.setPosition(0.05);
                         scissorLeftServo.setPosition(0);
 
 //                        intakeRotationLeft.setPosition(0.2);
@@ -290,9 +384,9 @@ public class Teleop extends LinearOpMode {
                         }
                         break;
                     case 1:
-                        intakeRotationLeft.setPosition(0.37);
+                        intakeRotationLeft.setPosition(0.56);
                         intakeRotationRight.setPosition(0.37);
-                        intakeWrist.setPosition(0.42);
+                        intakeWrist.setPosition(0.38); // 42
                         if (System.currentTimeMillis() - actionStartTimeTS >= 600) {
                             actionStartTimeTS = System.currentTimeMillis();
                             stepTS++;  // Move to next step
@@ -300,11 +394,11 @@ public class Teleop extends LinearOpMode {
                         break;
                     case 2:
                         // Close Outtake Claw
-                        bigArmRotationLeft.setPosition(0.78);
-                        bigArmRotationRight.setPosition(0.78);
-                        smallArmRotation.setPosition(0.56);
+                        bigArmRotationLeft.setPosition(0.8); //78
+                        bigArmRotationRight.setPosition(0.8);
+                        smallArmRotation.setPosition(0.59); // 0.56
                         outakeClaw.setPosition(0.33);
-                        if (System.currentTimeMillis() - actionStartTimeTS >= 200) {
+                        if (System.currentTimeMillis() - actionStartTimeTS >= 300) {
                             actionStartTimeTS = System.currentTimeMillis();
                             stepTS++;
                         }
@@ -312,10 +406,10 @@ public class Teleop extends LinearOpMode {
                     case 3:
                         // Open Intake Claw
                         intakeClaw.setPosition(0);
-                        intakeRotationLeft.setPosition(0.2);
-                        intakeRotationRight.setPosition(0.2);
-                        intakeWrist.setPosition(0);
-                        if (System.currentTimeMillis() - actionStartTimeTS >= 200) {
+//                        intakeRotationLeft.setPosition(0.2);
+//                        intakeRotationRight.setPosition(0.2);
+//                        intakeWrist.setPosition(0);
+                        if (System.currentTimeMillis() - actionStartTimeTS >= 0) {
                             actionStartTimeTS = System.currentTimeMillis();
                             stepTS++;  // Move to next step
                         }
@@ -327,7 +421,7 @@ public class Teleop extends LinearOpMode {
                         smallArmRotation.setPosition(0);
                         if (System.currentTimeMillis() - actionStartTimeTS >= 100) {
                             sequenceActiveTS = false;  // End the sequence
-                        }
+                        };
                         break;
                 };
             };
